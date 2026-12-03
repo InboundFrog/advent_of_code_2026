@@ -49,11 +49,21 @@ fn find_select_k_ids(
 }
 
 fn top_k(id_counts: &HashMap<u32, u32>, k: usize) -> Vec<u32> {
-    select_k(id_counts, k, |count, id| Reverse((count, id)), |Reverse((_, id))| id)
+    select_k(
+        id_counts,
+        k,
+        |count, id| Reverse((count, id)),
+        |Reverse((_, id))| id
+    )
 }
 
 fn bottom_k(id_counts: &HashMap<u32, u32>, k: usize) -> Vec<u32> {
-    select_k(id_counts, k, |count, id| (count, id), |(_, id)| id)
+    select_k(
+        id_counts,
+        k,
+        |count, id| (count, id),
+        |(_, id)| id
+    )
 }
 
 fn select_k<K: Ord>(
@@ -85,14 +95,21 @@ mod tests {
     ];
 
     #[test]
-    fn should_return_empty_top_n_list_for_empty_id_list() {
+    fn should_return_empty_top_k_list_for_empty_id_list() {
         let result = find_select_k_ids(&[], 3, top_k);
 
         assert!(result.is_empty());
     }
 
     #[test]
-    fn should_return_up_to_top_n_items_if_there_arent_enough_ids_available() {
+    fn should_return_empty_bottom_k_list_for_empty_id_list() {
+        let result = find_select_k_ids(&[], 3, bottom_k);
+
+        assert!(result.is_empty());
+    }
+
+    #[test]
+    fn should_return_up_to_top_k_items_if_there_arent_enough_ids_available() {
         let result = find_select_k_ids(&[1, 2, 1], 3, top_k);
 
         assert_eq!(result.len(), 2);
@@ -101,7 +118,16 @@ mod tests {
     }
 
     #[test]
-    fn should_find_the_n_most_common_ids() {
+    fn should_return_up_to_bottom_k_items_if_there_arent_enough_ids_available() {
+        let result = find_select_k_ids(&[1, 2, 1], 3, bottom_k);
+
+        assert_eq!(result.len(), 2);
+        assert!(result.contains(&1));
+        assert!(result.contains(&2));
+    }
+
+    #[test]
+    fn should_find_the_top_k_most_common_ids() {
         let result = find_select_k_ids(&SAMPLE_IDS, 3, top_k);
 
         assert_eq!(result.len(), 3);
@@ -111,9 +137,32 @@ mod tests {
     }
 
     #[test]
-    fn should_reduce_top_n_ids_to_product_of_ids() {
+    fn should_find_the_bottom_k_least_common_ids() {
+        let result = find_select_k_ids(&SAMPLE_IDS, 3, bottom_k);
+
+        assert_eq!(result.len(), 3);
+        assert!(result.contains(&45));
+        assert!(result.contains(&55));
+        assert!(result.contains(&78));
+    }
+
+    #[test]
+    fn should_break_count_ties_by_id() {
+        assert_eq!(find_select_k_ids(&[1, 2, 3], 1, top_k), [3]);
+        assert_eq!(find_select_k_ids(&[1, 2, 3], 1, bottom_k), [1]);
+    }
+
+    #[test]
+    fn should_reduce_top_k_ids_to_product_of_ids() {
         let result = product_of_select_k_ids(&SAMPLE_IDS, 3, top_k);
 
         assert_eq!(result, 186276u64);
+    }
+
+    #[test]
+    fn should_reduce_bottom_k_ids_to_product_of_ids() {
+        let result = product_of_select_k_ids(&SAMPLE_IDS, 3, bottom_k);
+
+        assert_eq!(result, 193050u64);
     }
 }
