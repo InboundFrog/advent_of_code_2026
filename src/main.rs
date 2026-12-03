@@ -1,3 +1,93 @@
+use std::cmp::Reverse;
+use std::collections::{BinaryHeap, HashMap};
+use std::env::args;
+use std::fs::File;
+use std::io::{BufRead, BufReader};
+
 fn main() {
-    println!("Hello, world!");
+    let input_path = args().nth(1).expect("You must specify the inputs file");
+    let file = File::open(input_path).expect("Unable to open inputs file");
+    let inventory_ids: Vec<u32> = BufReader::new(file).lines()
+        .filter_map(|line| line.ok())
+        .map(|line| line.trim().parse::<u32>())
+        .filter_map(Result::ok)
+        .collect();
+
+    let inv_id_product = reduce_top_n_ids(&inventory_ids, 3);
+    println!("The product of the top 3 inventory IDs: {}", inv_id_product);
+}
+
+fn reduce_top_n_ids(inventory_ids: &[u32], top_n: usize) -> u32 {
+    find_most_common_ids(inventory_ids, top_n)
+        .into_iter()
+        .fold(1, |acc, id| acc.saturating_mul(id))
+}
+
+fn find_most_common_ids(inventory_ids: &[u32], top_n: usize) -> Vec<u32> {
+    // If inventory_ids is empty, just bail out fast
+    if inventory_ids.is_empty() {
+        return vec![];
+    }
+
+    // Build a map of inventory ID counts
+    let mut id_counts: HashMap<u32, u32> = HashMap::new();
+    for &id in inventory_ids {
+        *id_counts.entry(id).or_insert(0) += 1;
+    }
+
+    // Use a heap with at most top_n + 1 entries, min-heap ordered, so we can retain just the
+    // top_n items
+    let mut top_n_heap = BinaryHeap::with_capacity(top_n + 1);
+    for (id, count) in id_counts {
+        top_n_heap.push(Reverse((count, id)));
+
+        if top_n_heap.len() > top_n {
+            // Smallest item at the top, so drop it
+            top_n_heap.pop();
+        }
+    }
+
+    top_n_heap.into_iter().map(|Reverse((_, id))| id).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const SAMPLE_IDS: [u32; 21] = [
+        57, 57, 55, 57, 76, 78, 57, 45, 43, 78, 43, 76, 43, 78, 57, 45, 57, 76, 43, 43, 76,
+    ];
+
+    #[test]
+    fn should_return_empty_top_n_list_for_empty_id_list() {
+        let result = find_most_common_ids(&vec![], 3);
+
+        assert!(result.is_empty());
+    }
+
+    #[test]
+    fn should_return_up_to_top_n_items_if_there_arent_enough_ids_available() {
+        let result = find_most_common_ids(&vec![1, 2, 1], 3);
+
+        assert_eq!(result.len(), 2);
+        assert!(result.contains(&1));
+        assert!(result.contains(&2));
+    }
+
+    #[test]
+    fn should_find_the_n_most_common_ids() {
+        let result = find_most_common_ids(&SAMPLE_IDS, 3);
+
+        assert_eq!(result.len(), 3);
+        assert!(result.contains(&43));
+        assert!(result.contains(&57));
+        assert!(result.contains(&76));
+    }
+
+    #[test]
+    fn should_reduce_top_n_ids_to_product_of_ids() {
+        let result = reduce_top_n_ids(&SAMPLE_IDS, 3);
+
+        assert_eq!(result, 186276);
+    }
 }
