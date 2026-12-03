@@ -50,6 +50,10 @@ mod tests {
 
     #[test]
     fn should_calculate_distances() {
+        // Main example
+        assert_eq!(robot_distance(&WAYPOINTS, "obbvb"), 16);
+
+        // Additional examples
         assert_eq!(robot_distance(&WAYPOINTS, "roygbv"), 11);
         assert_eq!(robot_distance(&WAYPOINTS, "vbgyor"), 30);
         assert_eq!(robot_distance(&WAYPOINTS, "vvvvvv"), 35);
