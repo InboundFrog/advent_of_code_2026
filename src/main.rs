@@ -60,14 +60,14 @@ mod tests {
 
     #[test]
     fn should_return_empty_top_n_list_for_empty_id_list() {
-        let result = find_top_n_common_ids(&vec![], 3);
+        let result = find_top_n_common_ids(&[], 3);
 
         assert!(result.is_empty());
     }
 
     #[test]
     fn should_return_up_to_top_n_items_if_there_arent_enough_ids_available() {
-        let result = find_top_n_common_ids(&vec![1, 2, 1], 3);
+        let result = find_top_n_common_ids(&[1, 2, 1], 3);
 
         assert_eq!(result.len(), 2);
         assert!(result.contains(&1));
