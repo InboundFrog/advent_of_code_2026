@@ -17,10 +17,11 @@ fn main() {
     println!("The product of the top 3 inventory IDs: {}", inv_id_product);
 }
 
-fn product_of_top_n_ids(inventory_ids: &[u32], top_n: usize) -> u32 {
+fn product_of_top_n_ids(inventory_ids: &[u32], top_n: usize) -> u64 {
     find_top_n_common_ids(inventory_ids, top_n)
         .into_iter()
-        .fold(1, |acc, id| acc.saturating_mul(id))
+        .map(u64::from)
+        .product()
 }
 
 fn find_top_n_common_ids(inventory_ids: &[u32], top_n: usize) -> Vec<u32> {
