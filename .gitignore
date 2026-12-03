@@ -1,0 +1,11 @@
+# AoC data that we're not supposed to publish
+/data/*
+# Keep this so the directory exists always
+!/data/.gitkeep
+
+# Cargo output
+/target
+
+# IDE - JetBrains
+.idea/
+*.iml
