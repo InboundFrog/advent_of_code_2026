@@ -49,35 +49,31 @@ fn find_select_k_ids(
 }
 
 fn top_k(id_counts: &HashMap<u32, u32>, k: usize) -> Vec<u32> {
-    // Use a heap with at most k + 1 entries, min-heap ordered, so we can retain just the
-    // bottom k items
-    let mut k_heap = BinaryHeap::with_capacity(k + 1);
-    for (&id, &count) in id_counts {
-        k_heap.push(Reverse((count, id)));
-
-        if k_heap.len() > k {
-            // Smallest item at the top, so drop it
-            k_heap.pop();
-        }
-    }
-
-    k_heap.into_iter().map(|Reverse((_, id))| id).collect()
+    select_k(id_counts, k, |count, id| Reverse((count, id)), |Reverse((_, id))| id)
 }
 
 fn bottom_k(id_counts: &HashMap<u32, u32>, k: usize) -> Vec<u32> {
-    // Use a heap with at most k + 1 entries, max-heap ordered, so we can retain just the
-    // bottom k items
+    select_k(id_counts, k, |count, id| (count, id), |(_, id)| id)
+}
+
+fn select_k<K: Ord>(
+    id_counts: &HashMap<u32, u32>,
+    k: usize,
+    entry_mapper: impl Fn(u32, u32) -> K,
+    id_extractor: impl Fn(K) -> u32
+) -> Vec<u32> {
+    // Use a heap with at most k + 1 entries. When the heap is more than k entries in size, the
+    // entry at the top of the heap represents the one we no longer want
     let mut k_heap = BinaryHeap::with_capacity(k + 1);
     for (&id, &count) in id_counts {
-        k_heap.push((count, id));
+        k_heap.push(entry_mapper(count, id));
 
         if k_heap.len() > k {
-            // Smallest item at the top, so drop it
             k_heap.pop();
         }
     }
 
-    k_heap.into_iter().map(|(_, id)| id).collect()
+    k_heap.into_iter().map(id_extractor).collect()
 }
 
 #[cfg(test)]
