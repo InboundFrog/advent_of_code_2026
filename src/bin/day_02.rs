@@ -14,7 +14,7 @@ fn main() {
     reader.read_line(&mut program).expect("Unable to read input program");
     let program = program.trim();
 
-    let distance = robot_distance(&WAYPOINTS, &program);
+    let distance = robot_distance(&WAYPOINTS, program);
     println!("Distance: {}", distance);
 }
 
