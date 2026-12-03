@@ -13,17 +13,17 @@ fn main() {
         .filter_map(Result::ok)
         .collect();
 
-    let inv_id_product = reduce_top_n_ids(&inventory_ids, 3);
+    let inv_id_product = product_of_top_n_ids(&inventory_ids, 3);
     println!("The product of the top 3 inventory IDs: {}", inv_id_product);
 }
 
-fn reduce_top_n_ids(inventory_ids: &[u32], top_n: usize) -> u32 {
-    find_most_common_ids(inventory_ids, top_n)
+fn product_of_top_n_ids(inventory_ids: &[u32], top_n: usize) -> u32 {
+    find_top_n_common_ids(inventory_ids, top_n)
         .into_iter()
         .fold(1, |acc, id| acc.saturating_mul(id))
 }
 
-fn find_most_common_ids(inventory_ids: &[u32], top_n: usize) -> Vec<u32> {
+fn find_top_n_common_ids(inventory_ids: &[u32], top_n: usize) -> Vec<u32> {
     // If inventory_ids is empty, just bail out fast
     if inventory_ids.is_empty() {
         return vec![];
@@ -60,14 +60,14 @@ mod tests {
 
     #[test]
     fn should_return_empty_top_n_list_for_empty_id_list() {
-        let result = find_most_common_ids(&vec![], 3);
+        let result = find_top_n_common_ids(&vec![], 3);
 
         assert!(result.is_empty());
     }
 
     #[test]
     fn should_return_up_to_top_n_items_if_there_arent_enough_ids_available() {
-        let result = find_most_common_ids(&vec![1, 2, 1], 3);
+        let result = find_top_n_common_ids(&vec![1, 2, 1], 3);
 
         assert_eq!(result.len(), 2);
         assert!(result.contains(&1));
@@ -76,7 +76,7 @@ mod tests {
 
     #[test]
     fn should_find_the_n_most_common_ids() {
-        let result = find_most_common_ids(&SAMPLE_IDS, 3);
+        let result = find_top_n_common_ids(&SAMPLE_IDS, 3);
 
         assert_eq!(result.len(), 3);
         assert!(result.contains(&43));
@@ -86,7 +86,7 @@ mod tests {
 
     #[test]
     fn should_reduce_top_n_ids_to_product_of_ids() {
-        let result = reduce_top_n_ids(&SAMPLE_IDS, 3);
+        let result = product_of_top_n_ids(&SAMPLE_IDS, 3);
 
         assert_eq!(result, 186276);
     }
