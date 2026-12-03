@@ -7,10 +7,10 @@ use std::io::{BufRead, BufReader};
 fn main() {
     let input_path = args().nth(1).expect("You must specify the inputs file");
     let file = File::open(input_path).expect("Unable to open inputs file");
-    let inventory_ids: Vec<u32> = BufReader::new(file).lines()
-        .filter_map(|line| line.ok())
-        .map(|line| line.trim().parse::<u32>())
-        .filter_map(Result::ok)
+    let inventory_ids: Vec<u32> = BufReader::new(file)
+        .lines()
+        .map(|line| line.expect("Unable to read the inputs fully"))
+        .map(|line| line.trim().parse::<u32>().expect("Non-numeric input found"))
         .collect();
 
     let inv_id_product = product_of_top_n_ids(&inventory_ids, 3);
