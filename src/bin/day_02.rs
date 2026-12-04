@@ -20,6 +20,7 @@ fn main() {
     let optimised_program = optimise_for_distance(WAYPOINTS, program);
     let distance = robot_distance(WAYPOINTS, &optimised_program);
     println!("Optimised Distance: {}", distance);
+    println!("Optimised Program: {}", optimised_program);
 }
 
 fn optimise_for_distance(waypoints_pattern: &str, program: &str) -> String {
@@ -36,7 +37,7 @@ fn optimise_for_distance(waypoints_pattern: &str, program: &str) -> String {
     let mut idx_current = 0;
     loop {
         // Find the next unique waypoint furthest from the current
-        let mut next_waypoint = 'r';
+        let mut next_waypoint = waypoints_pattern.chars().next().expect("Waypoint pattern cannot be empty");
         let mut next_idx = 0;
         let mut next_distance = 0;
 
