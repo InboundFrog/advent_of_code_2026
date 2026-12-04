@@ -139,7 +139,7 @@ fn has_forest_at_point(map: &[&str], point: &Point2d) -> bool {
 
 #[inline]
 fn is_forest_cell(map: &[&str], row: usize, col: usize) -> bool {
-    map[row].chars().nth(col) == Some('#')
+    map[row].as_bytes()[col] == b'#'
 }
 
 fn determine_map_dimensions(map: &[&str], min_square_size: usize) -> Result<(usize, usize)> {
