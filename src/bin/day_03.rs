@@ -112,9 +112,6 @@ fn find_map_forest_squares(map: &[&str], min_square_size: usize) -> Result<u32> 
             // From this starting position, we expand our square until it no longer fits either
             // across, or down.
             for side_length in min_square_size..=max_side_len {
-                // We know the origin is a forest cell, so we don't need to check again
-                // This is messy, but I find it easier to grasp and bail earlier
-
                 // TODO Loop over this for the transforms (e.g. roated squares) in Puzzle 2
                 let map_square = Rectangle::square(starting_col, starting_row, side_length);
                 if is_forest_square(map, &map_square) {
