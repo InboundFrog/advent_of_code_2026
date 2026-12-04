@@ -1,4 +1,3 @@
-use std::collections::HashMap;
 use std::env::args;
 use std::fs::File;
 use std::io::{BufRead, BufReader};
@@ -24,49 +23,43 @@ fn main() {
 }
 
 fn optimise_for_distance(waypoints_pattern: &str, program: &str) -> String {
-    // The most distance we can extract is from a waypoint to the same waypoint type.
-    // e.g. r -> r, o -> o, etc. That jumps the full distance of the waypoint pattern.
-    // The next best is whatever available program waypoint target is the furthest.
-    // So, we only need to know which waypoints are targeted, and how many of them are there
-    let mut program_waypoints: HashMap<char, usize> = HashMap::new();
-    for waypoint in program.chars() {
-        *program_waypoints.entry(waypoint).or_insert(0) += 1;
-    }
+    // The longest distance we can travel is from the same waypoint to the same waypoint.
+    // So we want to string together _all_ the same waypoints. e.g. all r's, followed by all
+    // v's, etc.
+    // The means the optimization problem breaks down to the optimal order for a single set of
+    // waypoints (e.g. only one of each).
+    // If the first waypoint is our starting waypoint, that always needs to be our first optimal
+    // waypoint.
+    // Following that, we want the most distance from that first waypoint, which is the _last_
+    // waypoint.
+    // Following that, we need to wrap around to each waypoint before the last.
+    // e.g. for roygbv
+    //   r is the first optimal waypoint to use for distance (6 from next r)
+    //   v is the _next_ optimal waypoint to use for distance (5 from r)
+    //   b is the _next_ optimal waypoint to use for distance (5 from v)
+    //   g is the _next_ optimal waypoint to use for distance (5 from b)
+    //   y is the _next_ optimal waypoint to use for distance (5 from g)
+    //   o is the _next_ optimal waypoint to use for distance (5 from y)
+    // Which leaves us with a constant map of the optimal waypoint selection: rvbgyo
+    // So our optimal pattern will always be:
+    //   waypoints[0] + rev(waypoints[1..waypoint.len()])
+    // This makes it a sorting problem, where we want to change the waypoint ordering as follows:
+    //   waypoint_idx(...) waypoint distance_order_idx(...)
+    //   ----------------- -------- -----------------------
+    //                   0        r                       0
+    //                   1        o                       5
+    //                   2        y                       4
+    //                   3        g                       3
+    //                   4        b                       2
+    //                   5        v                       1
+    //
+    // This breaks down neatly as: distance_order_idx = (waypoints.len() - waypoint_idx) % waypoints.len()
+    //
+    let waypoint_count = waypoints_pattern.len();
+    let mut program_waypoints: Vec<char> = program.chars().collect();
+    program_waypoints.sort_by_key(|c| (waypoint_count - waypoint_idx(waypoints_pattern, c)) % waypoint_count);
 
-    let mut optimised_program = String::with_capacity(program_waypoints.len());
-    let mut idx_current = 0;
-    loop {
-        // Find the next unique waypoint furthest from the current
-        let mut next_waypoint = waypoints_pattern.chars().next().expect("Waypoint pattern cannot be empty");
-        let mut next_idx = 0;
-        let mut next_distance = 0;
-
-        // Find the next furthest waypoint
-        for waypoint in program_waypoints.keys() {
-            let idx = waypoint_idx(waypoints_pattern, waypoint);
-            let distance = waypoint_distance(waypoints_pattern.len(), idx_current, idx);
-
-            if distance > next_distance {
-                next_distance = distance;
-                next_waypoint = *waypoint;
-                next_idx = idx;
-            }
-        }
-
-        // Now append the distance optimised waypoint to the new program
-        let next_waypoint_count = program_waypoints.get(&next_waypoint).expect("Unpossible state");
-        optimised_program.extend(std::iter::repeat_n(next_waypoint, *next_waypoint_count));
-        program_waypoints.remove(&next_waypoint);
-        idx_current = next_idx;
-
-        // When the program has no unique waypoints left, we're done
-        if program_waypoints.is_empty() {
-            break;
-        }
-    }
-
-
-    optimised_program
+    program_waypoints.iter().collect()
 }
 
 fn robot_distance(waypoints_pattern: &str, program: &str) -> usize {
