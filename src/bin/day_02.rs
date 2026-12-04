@@ -26,7 +26,7 @@ fn optimise_for_distance(waypoints_pattern: &str, program: &str) -> String {
     // The longest distance we can travel is from the same waypoint to the same waypoint.
     // So we want to string together _all_ the same waypoints. e.g. all r's, followed by all
     // v's, etc.
-    // The means the optimization problem breaks down to the optimal order for a single set of
+    // This means the optimization problem breaks down to the optimal order for a single set of
     // waypoints (e.g. only one of each).
     // If the first waypoint is our starting waypoint, that always needs to be our first optimal
     // waypoint.
