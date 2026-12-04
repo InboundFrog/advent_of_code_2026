@@ -68,7 +68,7 @@ fn robot_distance(waypoints_pattern: &str, program: &str) -> usize {
     let mut current_idx = 0;
 
     for waypoint in program.chars() {
-        let next_idx = waypoint_idx(WAYPOINTS, &waypoint);
+        let next_idx = waypoint_idx(waypoints_pattern, &waypoint);
         distance += waypoint_distance(waypoint_count, current_idx, next_idx);
         current_idx = next_idx;
     }
