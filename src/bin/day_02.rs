@@ -91,6 +91,21 @@ mod tests {
     use super::*;
 
     #[test]
+    fn should_respect_the_passed_waypoint_pattern_when_calculating_distance() {
+        // Older code hardcoded the use of WAYPOINTS when calculating the robot distance, so we
+        // add a test with a custom pattern to ensure the custom pattern is being used.
+        assert_eq!(robot_distance("012345", "0"), 6);
+    }
+
+    #[test]
+    fn should_respect_the_passed_waypoint_pattern_when_optimising_programs() {
+        // Older code hardcoded the use of WAYPOINTS when calculating the robot distance, so we
+        // add a test with a custom pattern to ensure the custom pattern is being used so we don't
+        // make the same mistake in distance optimization.
+        assert_eq!(optimise_for_distance("asdfgh", "asdfgh"), "ahgfds");
+    }
+
+    #[test]
     fn should_return_zero_for_empty_program() {
         assert_eq!(robot_distance(WAYPOINTS, ""), 0);
     }
