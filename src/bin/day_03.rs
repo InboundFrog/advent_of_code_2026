@@ -4,7 +4,7 @@ use std::env::args;
 use std::fs::File;
 use std::io::{BufRead, BufReader};
 
-// The
+// The minimum size we'll allow for a square in the mp
 const MIN_SQUARE_SIZE: usize = 2;
 
 struct Point2d {
