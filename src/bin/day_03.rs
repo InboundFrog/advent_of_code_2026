@@ -62,11 +62,13 @@ fn main() {
         .collect();
     let map_lines: Vec<&str> = owned_lines.iter().map(String::as_str).collect();
 
-    let squares = find_map_forest_squares(&map_lines, MIN_SQUARE_SIZE).unwrap();
-    println!("Squares: {squares}");
+    let (normal_squares, rotated_squares) = find_map_forest_squares(&map_lines, MIN_SQUARE_SIZE).unwrap();
+    println!("Squares: {normal_squares}");
+    println!("Rotated squares: {rotated_squares}");
+    println!("Total squares: {}", normal_squares + rotated_squares);
 }
 
-fn find_map_forest_squares(map: &[&str], min_square_size: usize) -> Result<u32> {
+fn find_map_forest_squares(map: &[&str], min_square_size: usize) -> Result<(u32, u32)> {
     // A forest square is essentially four equidistant points that have a tree on each corner.
     // We don't care whether there are trees on the lines _between_ those corners, just that the
     // corners have a tree on each of them.
@@ -95,7 +97,8 @@ fn find_map_forest_squares(map: &[&str], min_square_size: usize) -> Result<u32> 
     // This pattern of sliding the starting point right, then down repeats until we can no longer
     // move right or down.
     let (rows, columns) = determine_map_dimensions(map, min_square_size)?;
-    let mut found_squares = 0;
+    let mut normal_squares = 0;
+    let mut _rotated_squares = 0;
 
     let _map_boundary = Rectangle::new(
         Point2d::new(0, 0),
@@ -121,13 +124,20 @@ fn find_map_forest_squares(map: &[&str], min_square_size: usize) -> Result<u32> 
                 let map_square = Rectangle::square(starting_col, starting_row, side_length);
                 if is_forest_square(map, &map_square) {
                     // We have a forest square!
-                    found_squares += 1;
+                    normal_squares += 1;
                 }
+
+                // Now rotate the square up to just shy of 90d right. Why just shy? because a 90d
+                // rotation would actually put is in the square exactly side_length units left of
+                // the current square. So we'd be double counting.
+
+                // TODO Figure out how many steps are needed per side_length square to rotate to
+                //      _just_ before 90d
             }
         }
     }
 
-    Ok(found_squares)
+    Ok((normal_squares, _rotated_squares))
 }
 
 fn is_forest_square(map: &[&str], square: &Rectangle) -> bool {
@@ -258,7 +268,10 @@ mod tests {
     fn should_return_one_for_map_of_minimum_square_size() {
         let result = find_map_forest_squares(&["##", "##"], 2);
         assert!(result.is_ok(), "Valid maps should not be rejected");
-        assert_eq!(result.unwrap(), 1);
+
+        // In this test, we don't care about rotated squares
+        let (normal_squares, _) = result.unwrap();
+        assert_eq!(normal_squares, 1);
     }
 
     #[rstest]
@@ -273,7 +286,10 @@ mod tests {
     fn should_not_include_incomplete_squares(#[case] map_test: &[&str]) {
         let result = find_map_forest_squares(map_test, MIN_SQUARE_SIZE);
         assert!(result.is_ok(), "Valid maps should not be rejected");
-        assert_eq!(result.unwrap(), 0);
+
+        // In this test, we don't care about rotated squares
+        let (normal_squares, _) = result.unwrap();
+        assert_eq!(normal_squares, 0);
     }
 
     #[rstest]
@@ -336,7 +352,10 @@ mod tests {
     ) {
         let result = find_map_forest_squares(map_case, MIN_SQUARE_SIZE);
         assert!(result.is_ok(), "Valid maps should not be rejected");
-        assert_eq!(result.unwrap(), 1);
+
+        // In this test, we don't care about rotated squares
+        let (normal_squares, _) = result.unwrap();
+        assert_eq!(normal_squares, 1);
     }
 
     #[rstest]
@@ -434,6 +453,9 @@ mod tests {
     fn should_match_aoc_examples(#[case] map_case: &[&str], #[case] expected_squares: u32) {
         let result = find_map_forest_squares(map_case, MIN_SQUARE_SIZE);
         assert!(result.is_ok(), "Valid maps should not be rejected");
-        assert_eq!(result.unwrap(), expected_squares);
+
+        // In this test, we don't care about rotated squares
+        let (normal_squares, _) = result.unwrap();
+        assert_eq!(normal_squares, expected_squares);
     }
 }
