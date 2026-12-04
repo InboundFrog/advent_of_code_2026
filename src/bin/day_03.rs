@@ -7,6 +7,51 @@ use std::io::{BufRead, BufReader};
 // The
 const MIN_SQUARE_SIZE: usize = 2;
 
+struct Point2d {
+    x: usize,
+    y: usize,
+}
+
+// Normally a boundary of top_left and bottom_right would suffice, but we're also going to rotate
+// squares to see if they satisfy the forest square questions (tree at each corner).
+struct Rectangle {
+    top_left: Point2d,
+    top_right: Point2d,
+    bottom_left: Point2d,
+    bottom_right: Point2d,
+}
+
+impl Point2d {
+    fn new(x: usize, y: usize) -> Self {
+        Point2d { x, y }
+    }
+}
+
+impl Rectangle {
+    fn new(
+        top_left: Point2d,
+        top_right: Point2d,
+        bottom_left: Point2d,
+        bottom_right: Point2d,
+    ) -> Self {
+        Rectangle {
+            top_left,
+            top_right,
+            bottom_left,
+            bottom_right,
+        }
+    }
+
+    fn square(origin_x: usize, origin_y: usize, side_length: usize) -> Self {
+        Self::new(
+            Point2d::new(origin_x, origin_y),
+            Point2d::new(origin_x + side_length - 1, origin_y),
+            Point2d::new(origin_x, origin_y + side_length - 1),
+            Point2d::new(origin_x + side_length - 1, origin_y + side_length - 1),
+        )
+    }
+}
+
 fn main() {
     let input_path = args().nth(1).expect("You must specify the inputs file");
     let file = File::open(input_path).expect("Unable to open inputs file");
@@ -15,9 +60,7 @@ fn main() {
         .map(|line| line.expect("Unable to read the inputs fully"))
         .map(|line| line.trim().to_string())
         .collect();
-    let map_lines: Vec<&str> = owned_lines.iter()
-        .map(String::as_str)
-        .collect();
+    let map_lines: Vec<&str> = owned_lines.iter().map(String::as_str).collect();
 
     let squares = find_map_forest_squares(&map_lines, MIN_SQUARE_SIZE).unwrap();
     println!("Squares: {squares}");
@@ -55,15 +98,16 @@ fn find_map_forest_squares(map: &[&str], min_square_size: usize) -> Result<u32> 
     let side_limit = min(rows, columns); // Our square size is bounded by the shortest map edge
     let mut found_squares = 0;
 
+    let _map_boundary = Rectangle::new(
+        Point2d::new(0, 0),
+        Point2d::new(columns - 1, 0),
+        Point2d::new(0, rows - 1),
+        Point2d::new(columns - 1, rows - 1),
+    );
+
     for starting_row in 0..(rows - min_square_size + 1) {
         for starting_col in 0..(columns - min_square_size + 1) {
-            let max_side_len = min(min(rows - starting_row,columns - starting_col), side_limit);
-
-            // If a forest tile does not appear at our starting point, it can never be a square at
-            // this origin, so skip it
-            if map[starting_row].chars().nth(starting_col) != Some('#') {
-                continue;
-            }
+            let max_side_len = min(min(rows - starting_row, columns - starting_col), side_limit);
 
             // From this starting position, we expand our square until it no longer fits either
             // across, or down.
@@ -71,27 +115,12 @@ fn find_map_forest_squares(map: &[&str], min_square_size: usize) -> Result<u32> 
                 // We know the origin is a forest cell, so we don't need to check again
                 // This is messy, but I find it easier to grasp and bail earlier
 
-                // Is the top-right a forest cell?
-                if !is_forest_cell(map, starting_row, starting_col + side_length - 1) {
-                    continue;
+                // TODO Loop over this for the transforms (e.g. roated squares) in Puzzle 2
+                let map_square = Rectangle::square(starting_col, starting_row, side_length);
+                if is_forest_square(map, &map_square) {
+                    // We have a forest square!
+                    found_squares += 1;
                 }
-
-                // Is the bottom left a forest cell?
-                if !is_forest_cell(map, starting_row + side_length - 1, starting_col) {
-                    continue;
-                }
-
-                // Is the bottom-right a forest cell?
-                if !is_forest_cell(
-                    map,
-                    starting_row + side_length - 1,
-                    starting_col + side_length - 1,
-                ) {
-                    continue;
-                }
-
-                // We have a forest square!
-                found_squares += 1;
             }
         }
     }
@@ -100,6 +129,19 @@ fn find_map_forest_squares(map: &[&str], min_square_size: usize) -> Result<u32> 
     Ok(found_squares)
 }
 
+fn is_forest_square(map: &[&str], square: &Rectangle) -> bool {
+    has_forest_at_point(map, &square.top_left)
+        && has_forest_at_point(map, &square.top_right)
+        && has_forest_at_point(map, &square.bottom_left)
+        && has_forest_at_point(map, &square.bottom_right)
+}
+
+#[inline]
+fn has_forest_at_point(map: &[&str], point: &Point2d) -> bool {
+    is_forest_cell(map, point.y, point.x)
+}
+
+#[inline]
 fn is_forest_cell(map: &[&str], row: usize, col: usize) -> bool {
     map[row].chars().nth(col) == Some('#')
 }
