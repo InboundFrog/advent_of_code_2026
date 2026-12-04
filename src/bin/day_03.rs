@@ -95,7 +95,6 @@ fn find_map_forest_squares(map: &[&str], min_square_size: usize) -> Result<u32> 
     // This pattern of sliding the starting point right, then down repeats until we can no longer
     // move right or down.
     let (rows, columns) = determine_map_dimensions(map, min_square_size)?;
-    let side_limit = min(rows, columns); // Our square size is bounded by the shortest map edge
     let mut found_squares = 0;
 
     let _map_boundary = Rectangle::new(
@@ -107,7 +106,7 @@ fn find_map_forest_squares(map: &[&str], min_square_size: usize) -> Result<u32> 
 
     for starting_row in 0..(rows - min_square_size + 1) {
         for starting_col in 0..(columns - min_square_size + 1) {
-            let max_side_len = min(min(rows - starting_row, columns - starting_col), side_limit);
+            let max_side_len = min(rows - starting_row, columns - starting_col);
 
             // From this starting position, we expand our square until it no longer fits either
             // across, or down.
