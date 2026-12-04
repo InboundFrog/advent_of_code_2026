@@ -134,11 +134,11 @@ fn is_forest_square(map: &[&str], square: &Rectangle) -> bool {
 
 #[inline]
 fn has_forest_at_point(map: &[&str], point: &Point2d) -> bool {
-    is_forest_cell(map, point.y, point.x)
+    is_forest_cell(map, point.x, point.y)
 }
 
 #[inline]
-fn is_forest_cell(map: &[&str], row: usize, col: usize) -> bool {
+fn is_forest_cell(map: &[&str], col: usize, row: usize) -> bool {
     map[row].as_bytes()[col] == b'#'
 }
 
