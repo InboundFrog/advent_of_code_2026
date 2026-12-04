@@ -122,7 +122,6 @@ fn find_map_forest_squares(map: &[&str], min_square_size: usize) -> Result<u32> 
         }
     }
 
-    // We'll fail fast for now given we've not implemented anything.
     Ok(found_squares)
 }
 
