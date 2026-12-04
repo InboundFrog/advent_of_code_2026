@@ -152,9 +152,7 @@ fn determine_map_dimensions(map: &[&str], min_square_size: usize) -> Result<(usi
     }
 
     let rows = map.len();
-    let columns = map[0].len(); // TODO We need to verify that the map is actually large
-    //      enough to form a square of at lease 2x2
-
+    let columns = map[0].len();
     if !map.iter().all(|row| row.len() == columns) {
         bail!("All rows must have the same number of columns");
     }
