@@ -4,7 +4,7 @@ use std::env::args;
 use std::fs::File;
 use std::io::{BufRead, BufReader};
 
-// The minimum size we'll allow for a square in the mp
+// The minimum size we'll allow for a square in the map
 const MIN_SQUARE_SIZE: usize = 2;
 
 struct Point2d {
@@ -87,11 +87,11 @@ fn find_map_forest_squares(map: &[&str], min_square_size: usize) -> Result<u32> 
     //   (0, 0) (0, 3) (3, 0) (3, 3) - 4x4 Square
     //   (0, 0) (0, 4) (4, 0) (4, 4) - 5x5 Square
     //
-    // Then the window slides right by one to have it's top-left at (0, 1). This follows the same
+    // Then the window slides right by one to have its top-left at (0, 1). This follows the same
     // pattern but can only expand to a 4x4 square.
-    // We repeat until we can no longer form a square with it's top-left on row 0
+    // We repeat until we can no longer form a square with its top-left on row 0
     // We then drop down to row 1 and repeat the process. Again we're limited to 4x4 square because,
-    // while we could fit a square of side 5 _across_, ew can only fit a square of side 4 _down_.
+    // while we could fit a square of side 5 _across_, we can only fit a square of side 4 _down_.
     // This pattern of sliding the starting point right, then down repeats until we can no longer
     // move right or down.
     let (rows, columns) = determine_map_dimensions(map, min_square_size)?;
@@ -111,7 +111,7 @@ fn find_map_forest_squares(map: &[&str], min_square_size: usize) -> Result<u32> 
             // From this starting position, we expand our square until it no longer fits either
             // across, or down.
             for side_length in min_square_size..=max_side_len {
-                // TODO Loop over this for the transforms (e.g. roated squares) in Puzzle 2
+                // TODO Loop over this for the transforms (e.g. rotated squares) in Puzzle 2
                 let map_square = Rectangle::square(starting_col, starting_row, side_length);
                 if is_forest_square(map, &map_square) {
                     // We have a forest square!
