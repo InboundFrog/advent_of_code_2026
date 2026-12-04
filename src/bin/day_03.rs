@@ -108,6 +108,12 @@ fn find_map_forest_squares(map: &[&str], min_square_size: usize) -> Result<u32> 
         for starting_col in 0..(columns - min_square_size + 1) {
             let max_side_len = min(rows - starting_row, columns - starting_col);
 
+            // Fast fail. if the origin cell is not a forest it does not matter what the rest of the
+            // square looks like.
+            if !is_forest_cell(map, starting_col, starting_row) {
+                continue;
+            }
+
             // From this starting position, we expand our square until it no longer fits either
             // across, or down.
             for side_length in min_square_size..=max_side_len {
