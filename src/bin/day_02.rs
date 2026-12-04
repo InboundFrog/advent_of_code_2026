@@ -57,7 +57,7 @@ fn optimise_for_distance(waypoints_pattern: &str, program: &str) -> String {
     //
     let waypoint_count = waypoints_pattern.len();
     let mut program_waypoints: Vec<char> = program.chars().collect();
-    program_waypoints.sort_by_key(|c| (waypoint_count - waypoint_idx(waypoints_pattern, c)) % waypoint_count);
+    program_waypoints.sort_by_key(|c| (waypoint_count - waypoint_idx(waypoints_pattern, *c)) % waypoint_count);
 
     program_waypoints.iter().collect()
 }
@@ -68,7 +68,7 @@ fn robot_distance(waypoints_pattern: &str, program: &str) -> usize {
     let mut current_idx = 0;
 
     for waypoint in program.chars() {
-        let next_idx = waypoint_idx(waypoints_pattern, &waypoint);
+        let next_idx = waypoint_idx(waypoints_pattern, waypoint);
         distance += waypoint_distance(waypoint_count, current_idx, next_idx);
         current_idx = next_idx;
     }
@@ -77,8 +77,8 @@ fn robot_distance(waypoints_pattern: &str, program: &str) -> usize {
 }
 
 #[inline]
-fn waypoint_idx(waypoints_pattern: &str, waypoint: &char) -> usize {
-    waypoints_pattern.find(*waypoint).expect("Program contains invalid waypoint")
+fn waypoint_idx(waypoints_pattern: &str, waypoint: char) -> usize {
+    waypoints_pattern.find(waypoint).expect("Program contains invalid waypoint")
 }
 
 #[inline]
@@ -89,6 +89,16 @@ fn waypoint_distance(waypoints_total: usize, idx_current: usize, idx_next: usize
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn should_return_zero_for_empty_program() {
+        assert_eq!(robot_distance(WAYPOINTS, ""), 0);
+    }
+
+    #[test]
+    fn should_return_empty_program_for_distance_optimized_empty_program() {
+        assert_eq!(optimise_for_distance(WAYPOINTS, ""), "");
+    }
 
     #[test]
     fn should_wrap_around_waypoints_list() {
@@ -108,8 +118,11 @@ mod tests {
     }
 
     #[test]
-    fn should_pick_next_furthest_waypoint_when_optimising() {
+    fn should_pick_next_furthest_waypoint_when_optimising_for_distance() {
         assert_eq!(optimise_for_distance(WAYPOINTS, WAYPOINTS), "rvbgyo");
+        // A numeric example, to make it clear what the sorting order becomes for optimal distance
+        // programs
+        assert_eq!(optimise_for_distance("012345", "012345"), "054321");
     }
 
     #[test]
