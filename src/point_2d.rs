@@ -95,7 +95,16 @@ impl Direction2d {
 }
 
 impl Rectangle {
-    fn square_from(corner_a: &Point2d, corner_b: &Point2d) -> Self {
+    pub fn from(upper_left: &Point2d, lower_right: &Point2d) -> Self {
+        Rectangle {
+            corner_a: *upper_left,
+            corner_b: Point2d { x: lower_right.x, y: upper_left.y },
+            corner_c: *lower_right,
+            corner_d: Point2d { x: upper_left.x, y: lower_right.y },
+        }
+    }
+
+    pub fn square_from(corner_a: &Point2d, corner_b: &Point2d) -> Self {
         let initial_direction = Direction2d::from(corner_a, corner_b);
         let rotated_direction = initial_direction.rotate_90();
 
