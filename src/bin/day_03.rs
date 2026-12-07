@@ -64,11 +64,6 @@ fn find_map_forest_squares(map: &[&str], tree_locations: &[Vec<Point2d>]) -> Res
                 // dy ≥ 0. Rows above A are skipped; trees at or left of A's column are skipped.
                 for corner_b in edge_rows_onwards.iter() {
                     if corner_b.x <= corner_a.x {
-                        // corner_b starts before corner_a, so we don't consider it. The square it
-                        // forms would have had a corner_a up and left of us, or if we're the first
-                        // row it would be out of bounds.
-                        // Alternatively, corner_a -> corner_b forms the right edge (vertical) of a
-                        // square directly to our left, so we _can't_ count it.
                         continue;
                     }
 
