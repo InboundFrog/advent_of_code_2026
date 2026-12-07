@@ -33,8 +33,18 @@ fn find_trees(map: &[&str]) -> Vec<Vec<Point2d>> {
     map.iter()
         .enumerate()
         .map(|(y_pos, &line)| {
-            line.chars().enumerate()
-                .filter_map(move |(x_pos, c)| if c == '#' { Some(Point2d::new(x_pos.try_into().unwrap(), y_pos.try_into().unwrap())) } else { None })
+            line.chars()
+                .enumerate()
+                .filter_map(move |(x_pos, c)| {
+                    if c == '#' {
+                        Some(Point2d {
+                            x: x_pos.try_into().unwrap(),
+                            y: y_pos.try_into().unwrap(),
+                        })
+                    } else {
+                        None
+                    }
+                })
                 .collect()
         })
         .collect()
@@ -64,8 +74,9 @@ fn find_map_forest_squares(map: &[&str], tree_locations: &[Vec<Point2d>]) -> Res
 
                     let potential_forest_square = Rectangle::square_from(corner_a, corner_b);
                     // We already know corner_a and corner_b have forests, so check the others
-                    let is_forest_square = has_forest_at_point(map, &potential_forest_square.corner_c)
-                        && has_forest_at_point(map, &potential_forest_square.corner_d);
+                    let is_forest_square =
+                        has_forest_at_point(map, &potential_forest_square.corner_c)
+                            && has_forest_at_point(map, &potential_forest_square.corner_d);
 
                     if is_forest_square {
                         // if corner_a.y and corner_b.y are the same, they actually form a legacy
@@ -103,10 +114,7 @@ fn validate_map_dimensions(map: &[&str]) -> Result<()> {
     Ok(())
 }
 
-fn has_forest_at_point(
-    map: &[&str],
-    point: &Point2d,
-) -> bool {
+fn has_forest_at_point(map: &[&str], point: &Point2d) -> bool {
     if point.x < 0 || point.y < 0 {
         // We're outside allowed boundaries
         return false;
@@ -129,14 +137,25 @@ fn display_found_square(map: &[&str], square: &Rectangle) {
 
     // We _know_ the grid points exist - and this is debug only, so go for it
     unsafe {
-        *(grid.get_unchecked_mut(square.corner_a.y as usize).get_unchecked_mut(square.corner_a.x as usize)) = b'*';
-        *(grid.get_unchecked_mut(square.corner_b.y as usize).get_unchecked_mut(square.corner_b.x as usize)) = b'*';
-        *(grid.get_unchecked_mut(square.corner_c.y as usize).get_unchecked_mut(square.corner_c.x as usize)) = b'*';
-        *(grid.get_unchecked_mut(square.corner_d.y as usize).get_unchecked_mut(square.corner_d.x as usize)) = b'*';
+        *(grid
+            .get_unchecked_mut(square.corner_a.y as usize)
+            .get_unchecked_mut(square.corner_a.x as usize)) = b'*';
+        *(grid
+            .get_unchecked_mut(square.corner_b.y as usize)
+            .get_unchecked_mut(square.corner_b.x as usize)) = b'*';
+        *(grid
+            .get_unchecked_mut(square.corner_c.y as usize)
+            .get_unchecked_mut(square.corner_c.x as usize)) = b'*';
+        *(grid
+            .get_unchecked_mut(square.corner_d.y as usize)
+            .get_unchecked_mut(square.corner_d.x as usize)) = b'*';
     }
 
     // Now form back into a string and show!
-    println!("Map with AB edge: {:?}-{:?}", square.corner_a, square.corner_b);
+    println!(
+        "Map with AB edge: {:?}-{:?}",
+        square.corner_a, square.corner_b
+    );
     println!("----------------------------------------------------");
     grid.into_iter()
         .map(|row| String::from_utf8(row).expect("Found invalid UTF-8"))
@@ -152,7 +171,7 @@ mod tests {
     use rstest::rstest;
 
     #[rstest]
-        #[case(
+    #[case(
             &[
                 "#...#",
                 ".....",
@@ -162,24 +181,24 @@ mod tests {
             ],
             vec![
                 vec![
-                    Point2d::new(0, 0),
-                    Point2d::new(4, 0),
+                    Point2d { x: 0, y: 0 },
+                    Point2d { x: 4, y: 0 },
                 ],
                 vec![],
                 vec![
-                    Point2d::new(2, 2),
+                    Point2d { x: 2, y: 2 },
 
-                    Point2d::new(4, 2),
+                    Point2d { x: 4, y: 2 },
                 ],
                 vec![],
                 vec![
-                    Point2d::new(0, 4),
-                    Point2d::new(2, 4),
-                    Point2d::new(4, 4),
+                    Point2d { x: 0, y: 4 },
+                    Point2d { x: 2, y: 4 },
+                    Point2d { x: 4, y: 4 },
                 ]
             ],
         )]
-        #[case(
+    #[case(
             &[
                 "#...#..",
                 ".......",
@@ -191,23 +210,23 @@ mod tests {
             ],
             vec![
                 vec![
-                    Point2d::new(0, 0),
-                    Point2d::new(4, 0),
+                    Point2d { x: 0, y: 0 },
+                    Point2d { x: 4, y: 0 },
                 ],
                 vec![],
                 vec![
-                    Point2d::new(2, 2),
-                    Point2d::new(6, 2),
+                    Point2d { x: 2, y: 2 },
+                    Point2d { x: 6, y: 2 },
                 ],
                 vec![],
                 vec![
-                    Point2d::new(0, 4),
-                    Point2d::new(4, 4),
+                    Point2d { x: 0, y: 4 },
+                    Point2d { x: 4, y: 4 },
                 ],
                 vec![],
                 vec![
-                    Point2d::new(2, 6),
-                    Point2d::new(6, 6),
+                    Point2d { x: 2, y: 6 },
+                    Point2d { x: 6, y: 6 },
                 ]
             ],
         )]

@@ -1,4 +1,3 @@
-use std::cmp::max;
 use std::ops;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -30,31 +29,6 @@ pub struct Rectangle {
     pub corner_d: Point2d,
 }
 
-impl Point2d {
-    pub fn new(x: i32, y: i32) -> Self {
-        Point2d { x, y }
-    }
-
-    pub fn coarse_edge_size_with(&self, point_to: &Point2d) -> usize {
-        // There is a subtle / useful phenomena when dealing with coarse grids that the maximum
-        // size of a horizontal or vertical run of a line (edge) will be the same as the
-        // angled run for a line crossing rows / columns.
-        //
-        // e.g.
-        //    A..B
-        //    ....
-        //    ....
-        //    ...C
-        //
-        // If you count the cell entries, len(AB) = len(BC) = len(AC) which is not correct
-        // mathematically, but it works for our dodgy minimum square size checks in Puzzle 3
-        max(
-            i32::abs(point_to.x - self.x) + 1,
-            i32::abs(point_to.y - self.y) + 1
-        ) as usize
-    }
-}
-
 impl ops::Add<&Direction2d> for Point2d {
     type Output = Point2d;
 
@@ -78,15 +52,6 @@ impl Direction2d {
 }
 
 impl Rectangle {
-    pub fn from(upper_left: &Point2d, lower_right: &Point2d) -> Self {
-        Rectangle {
-            corner_a: *upper_left,
-            corner_b: Point2d { x: lower_right.x, y: upper_left.y },
-            corner_c: *lower_right,
-            corner_d: Point2d { x: upper_left.x, y: lower_right.y },
-        }
-    }
-
     pub fn square_from(corner_a: &Point2d, corner_b: &Point2d) -> Self {
         let initial_direction = Direction2d::from(corner_a, corner_b);
         let rotated_direction = initial_direction.rotate_90();
@@ -196,13 +161,13 @@ mod tests {
         // .....
         // .....
         // #...#
-        Point2d::new(0, 0),
-        Point2d::new(4, 0),
+        Point2d { x: 0, y: 0 },
+        Point2d { x: 4, y: 0 },
         Rectangle {
-            corner_a: Point2d::new(0, 0),
-            corner_b: Point2d::new(4, 0),
-            corner_c: Point2d::new(4, 4),
-            corner_d: Point2d::new(0, 4),
+            corner_a: Point2d { x: 0, y: 0 },
+            corner_b: Point2d { x: 4, y: 0 },
+            corner_c: Point2d { x: 4, y: 4 },
+            corner_d: Point2d { x: 0, y: 4 },
             },
     )]
     #[case(
@@ -213,13 +178,13 @@ mod tests {
         // .....
         // #....
         // ...#.
-        Point2d::new(1, 0),
-        Point2d::new(4, 1),
+        Point2d { x: 1, y: 0 },
+        Point2d { x: 4, y: 1 },
         Rectangle {
-            corner_a: Point2d::new(1, 0),
-            corner_b: Point2d::new(4, 1),
-            corner_c: Point2d::new(3, 4),
-            corner_d: Point2d::new(0, 3),
+            corner_a: Point2d { x: 1, y: 0 },
+            corner_b: Point2d { x: 4, y: 1 },
+            corner_c: Point2d { x: 3, y: 4 },
+            corner_d: Point2d { x: 0, y: 3 },
         },
     )]
     fn should_return_a_rectangle_formed_by_four_rotated_edges(
@@ -230,45 +195,5 @@ mod tests {
         let result = Rectangle::square_from(&corner_a, &corner_b);
 
         assert_eq!(result, expected);
-    }
-
-    #[rstest]
-    #[case::edge_length_from_any_point_to_itself_is_one(
-        Point2d::new(0, 0),
-        Point2d::new(0, 0),
-        1
-    )]
-    #[case::edge_length_of_two_horizontally_adjacent_points_is_two(
-        Point2d::new(0, 0),
-        Point2d::new(1, 0),
-        2
-    )]
-    #[case::edge_length_of_two_vertically_adjacent_points_is_two(
-        Point2d::new(0, 0),
-        Point2d::new(0, 1),
-        2
-    )]
-    #[case::edge_length_of_two_diagonally_adjacent_points_is_two(
-        Point2d::new(0, 0),
-        Point2d::new(1, 1),
-        2
-    )]
-    #[case::an_edge_with_a_longer_horizontal_run_has_the_horizontal_run_as_its_length(
-        Point2d::new(0, 0),
-        Point2d::new(4, 1),
-        5
-    )]
-    #[case::an_edge_with_a_longer_vertical_run_has_the_vertical_run_as_its_length(
-        Point2d::new(0, 0),
-        Point2d::new(1, 4),
-        5
-    )]
-    fn should_return_edge_length_between_points(
-        #[case] point_a: Point2d,
-        #[case] point_b: Point2d,
-        #[case] expected: usize,
-    ) {
-        let coarse_edge_length = point_a.coarse_edge_size_with(&point_b);
-        assert_eq!(coarse_edge_length, expected);
     }
 }
