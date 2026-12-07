@@ -11,7 +11,9 @@ fn main() {
     let file = File::open(input_path).expect("Unable to open inputs file");
     let mut reader = BufReader::new(file);
     let mut program = String::new();
-    reader.read_line(&mut program).expect("Unable to read input program");
+    reader
+        .read_line(&mut program)
+        .expect("Unable to read input program");
     let program = program.trim();
 
     let distance = robot_distance(WAYPOINTS, program);
@@ -57,7 +59,8 @@ fn optimise_for_distance(waypoints_pattern: &str, program: &str) -> String {
     //
     let waypoint_count = waypoints_pattern.len();
     let mut program_waypoints: Vec<char> = program.chars().collect();
-    program_waypoints.sort_by_key(|c| (waypoint_count - waypoint_idx(waypoints_pattern, *c)) % waypoint_count);
+    program_waypoints
+        .sort_by_key(|c| (waypoint_count - waypoint_idx(waypoints_pattern, *c)) % waypoint_count);
 
     program_waypoints.iter().collect()
 }
@@ -78,7 +81,9 @@ fn robot_distance(waypoints_pattern: &str, program: &str) -> usize {
 
 #[inline]
 fn waypoint_idx(waypoints_pattern: &str, waypoint: char) -> usize {
-    waypoints_pattern.find(waypoint).expect("Program contains invalid waypoint")
+    waypoints_pattern
+        .find(waypoint)
+        .expect("Program contains invalid waypoint")
 }
 
 #[inline]
@@ -161,6 +166,5 @@ mod tests {
         let optimised_distance = robot_distance(WAYPOINTS, &optimised_program);
         assert_eq!(optimised_program, "rrrvvvbbbgggyyyooo");
         assert_eq!(optimised_distance, 103);
-
     }
 }
