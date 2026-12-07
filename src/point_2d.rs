@@ -1,3 +1,4 @@
+use std::cmp::max;
 use std::ops;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -47,6 +48,28 @@ impl Point2d {
             corner_d,
         }
     }
+
+    pub fn coarse_edge_size_with(&self, point_to: &Point2d) -> usize {
+        println!("*** Horizontal Coarse distance to ({:?}-{:?}) {}", self, point_to, i32::abs(point_to.x - self.x) + 1);
+        println!("***   Vertical Coarse distance to ({:?}-{:?}) {}", self, point_to, i32::abs(point_to.y - self.y) + 1);
+
+        // There is a subtle / useful phenomena when dealing with coarse grids that the maximum
+        // size of a horizontal or vertical run of a line (edge) will be the same as the
+        // angled run for a line crossing rows / columns.
+        //
+        // e.g.
+        //    A..B
+        //    ....
+        //    ....
+        //    ...C
+        //
+        // If you count the cell entries, len(AB) = len(BC) = len(AC) which is not correct
+        // mathematically, but it works for our dodgy minimum square size checks in Puzzle 3
+        max(
+            i32::abs(point_to.x - self.x) + 1,
+            i32::abs(point_to.y - self.y) + 1
+        ) as usize
+    }
 }
 
 impl ops::Add<&Direction2d> for Point2d {
@@ -92,8 +115,8 @@ impl Rectangle {
 
 #[cfg(test)]
 mod tests {
-    use rstest::rstest;
     use super::*;
+    use rstest::rstest;
 
     #[rstest]
     #[case::x_axis_only(
@@ -215,5 +238,45 @@ mod tests {
         let result = Rectangle::square_from(&corner_a, &corner_b);
 
         assert_eq!(result, expected);
+    }
+
+    #[rstest]
+    #[case::edge_length_from_any_point_to_itself_is_one(
+        Point2d::new(0, 0),
+        Point2d::new(0, 0),
+        1
+    )]
+    #[case::edge_length_of_two_horizontally_adjacent_points_is_two(
+        Point2d::new(0, 0),
+        Point2d::new(1, 0),
+        2
+    )]
+    #[case::edge_length_of_two_vertically_adjacent_points_is_two(
+        Point2d::new(0, 0),
+        Point2d::new(0, 1),
+        2
+    )]
+    #[case::edge_length_of_two_diagonally_adjacent_points_is_two(
+        Point2d::new(0, 0),
+        Point2d::new(1, 1),
+        2
+    )]
+    #[case::an_edge_with_a_longer_horizontal_run_has_the_horizontal_run_as_its_length(
+        Point2d::new(0, 0),
+        Point2d::new(4, 1),
+        5
+    )]
+    #[case::an_edge_with_a_longer_vertical_run_has_the_vertical_run_as_its_length(
+        Point2d::new(0, 0),
+        Point2d::new(1, 4),
+        5
+    )]
+    fn should_return_edge_length_between_points(
+        #[case] point_a: Point2d,
+        #[case] point_b: Point2d,
+        #[case] expected: usize,
+    ) {
+        let coarse_edge_length = point_a.coarse_edge_size_with(&point_b);
+        assert_eq!(coarse_edge_length, expected);
     }
 }
