@@ -5,8 +5,8 @@ use std::io::{BufRead, BufReader};
 
 use advent_of_code_2026::point_2d::{Point2d, Rectangle};
 
-// The minimum size we'll allow for a square in the map
-const MIN_SQUARE_SIZE: usize = 2;
+// We have a check for this to ensure a map is no smaller than 2x2
+const MIN_SQUARE_SIDE: usize = 2;
 
 fn main() {
     let input_path = args().nth(1).expect("You must specify the inputs file");
@@ -17,19 +17,16 @@ fn main() {
         .map(|line| line.trim().to_string())
         .collect();
     let map: Vec<&str> = owned_lines.iter().map(String::as_str).collect();
-    let (normal_squares, rotated_squares) = find_forest_squares(&map, MIN_SQUARE_SIZE).unwrap();
+    let (normal_squares, rotated_squares) = find_forest_squares(&map).unwrap();
     println!("Squares: {normal_squares}");
     println!("Rotated squares: {rotated_squares}");
     println!("Total squares: {}", normal_squares + rotated_squares);
 }
 
-fn find_forest_squares(
-    map: &[&str],
-    min_square_size: usize,
-) -> Result<(u32, u32)> {
+fn find_forest_squares(map: &[&str]) -> Result<(u32, u32)> {
     // First, identify where all the trees are
     let tree_locations: Vec<Vec<Point2d>> = find_trees(map);
-    find_map_forest_squares(map, &tree_locations, min_square_size)
+    find_map_forest_squares(map, &tree_locations)
 }
 
 fn find_trees(map: &[&str]) -> Vec<Vec<Point2d>> {
@@ -43,13 +40,9 @@ fn find_trees(map: &[&str]) -> Vec<Vec<Point2d>> {
         .collect()
 }
 
-fn find_map_forest_squares(
-    map: &[&str],
-    tree_locations: &[Vec<Point2d>],
-    min_square_size: usize
-) -> Result<(u32, u32)> {
+fn find_map_forest_squares(map: &[&str], tree_locations: &[Vec<Point2d>]) -> Result<(u32, u32)> {
     // Figure out how big our map is, and whether it's appropriately formed
-    let (rows, columns) = determine_map_dimensions(map, min_square_size)?;
+    let (rows, columns) = determine_map_dimensions(map)?;
     let boundary = Rectangle::from(
         &Point2d::new(0, 0),
         &Point2d::new(columns as i32 - 1, rows as i32 - 1)
@@ -73,14 +66,7 @@ fn find_map_forest_squares(
                         continue;
                     }
 
-                    let edge_length = corner_a.coarse_edge_size_with(corner_b);
-                    if edge_length < min_square_size {
-                        // Edge size is too short
-                        continue;
-                    }
-
                     let potential_forest_square = Rectangle::square_from(corner_a, corner_b);
-
                     // We already know corner_a and corner_b have forests, so check the others
                     let is_forest_square = has_forest_at_point(map, &boundary, &potential_forest_square.corner_c)
                         && has_forest_at_point(map, &boundary, &potential_forest_square.corner_d);
@@ -105,13 +91,9 @@ fn find_map_forest_squares(
     Ok((non_rotated_squares, rotated_squares))
 }
 
-fn determine_map_dimensions(map: &[&str], min_square_size: usize) -> Result<(usize, usize)> {
-    if min_square_size < 2 {
-        bail!("minimum square size must be at least 2");
-    }
-
-    if map.len() < min_square_size {
-        bail!("Map must have _at least_ {min_square_size} rows");
+fn determine_map_dimensions(map: &[&str]) -> Result<(usize, usize)> {
+    if map.len() < MIN_SQUARE_SIDE {
+        bail!("Map must have _at least_ {MIN_SQUARE_SIDE} rows");
     }
 
     let rows = map.len();
@@ -119,8 +101,8 @@ fn determine_map_dimensions(map: &[&str], min_square_size: usize) -> Result<(usi
     if !map.iter().all(|row| row.len() == columns) {
         bail!("All rows must have the same number of columns");
     }
-    if columns < min_square_size {
-        bail!("Map must have _at least_ {min_square_size} columns");
+    if columns < MIN_SQUARE_SIDE {
+        bail!("Map must have _at least_ {MIN_SQUARE_SIDE} columns");
     }
 
     Ok((rows, columns))
@@ -244,7 +226,7 @@ mod tests {
 
     #[test]
     fn map_should_be_rejected_if_not_all_rows_are_the_same_length() {
-        let result = determine_map_dimensions(&["..", "...", ".."], 2);
+        let result = determine_map_dimensions(&["..", "...", ".."]);
         assert!(
             result.is_err(),
             "Maps with inconsistent column lengths should be rejected"
@@ -257,36 +239,36 @@ mod tests {
 
     #[test]
     fn map_should_be_rejected_if_rows_is_less_than_min_square_size() {
-        let result = determine_map_dimensions(&["...", "..."], 3);
+        let result = determine_map_dimensions(&["..."]);
         assert!(result.is_err());
         assert_eq!(
             result.unwrap_err().to_string(),
-            "Map must have _at least_ 3 rows"
+            "Map must have _at least_ 2 rows"
         );
     }
 
     #[test]
     fn map_should_be_rejected_if_columns_is_less_than_min_square_size() {
-        let result = determine_map_dimensions(&["..", "..", ".."], 3);
+        let result = determine_map_dimensions(&[".", ".", "."]);
         assert!(result.is_err());
         assert_eq!(
             result.unwrap_err().to_string(),
-            "Map must have _at least_ 3 columns"
+            "Map must have _at least_ 2 columns"
         );
     }
 
     #[test]
     fn should_accept_a_map_that_fits_a_single_square_of_the_minimum_size() {
-        let result = determine_map_dimensions(&["...", "...", "..."], 3);
+        let result = determine_map_dimensions(&["..", ".."]);
         assert!(result.is_ok(), "Valid maps should not be rejected");
         let (rows, columns) = result.unwrap();
-        assert_eq!(rows, 3);
-        assert_eq!(columns, 3);
+        assert_eq!(rows, 2);
+        assert_eq!(columns, 2);
     }
 
     #[test]
     fn should_accept_valid_maps_that_are_wider_than_they_are_long() {
-        let result = determine_map_dimensions(&["....", "...."], 2);
+        let result = determine_map_dimensions(&["....", "...."]);
         assert!(result.is_ok(), "Valid maps should not be rejected");
         let (rows, columns) = result.unwrap();
         assert_eq!(rows, 2);
@@ -295,7 +277,7 @@ mod tests {
 
     #[test]
     fn should_accept_valid_maps_that_are_longer_than_they_are_wide() {
-        let result = determine_map_dimensions(&["..", "..", ".."], 2);
+        let result = determine_map_dimensions(&["..", "..", ".."]);
         assert!(result.is_ok(), "Valid maps should not be rejected");
         let (rows, columns) = result.unwrap();
         assert_eq!(rows, 3);
@@ -307,7 +289,7 @@ mod tests {
         // The minimum square size allows us to configure what we want the minimum considered
         // forest square to be. By default, this would be 2, but you never know what the AoC people
         // will do.
-        let result = determine_map_dimensions(&["..", ".."], 2);
+        let result = determine_map_dimensions(&["..", ".."]);
         assert!(result.is_ok(), "Valid maps should not be rejected");
         let (rows, columns) = result.unwrap();
         assert_eq!(rows, 2);
@@ -315,17 +297,8 @@ mod tests {
     }
 
     #[test]
-    fn should_not_allow_minimum_square_size_of_less_than_two() {
-        let result = determine_map_dimensions(&["..", ".."], 1);
-        assert!(
-            result.is_err(),
-            "Squares smaller than 2x2 are not considered valid"
-        );
-    }
-
-    #[test]
     fn should_return_one_for_map_of_minimum_square_size() {
-        let result = find_forest_squares(&["##", "##"], 2);
+        let result = find_forest_squares(&["##", "##"]);
         assert!(result.is_ok(), "Valid maps should not be rejected");
 
         // In this test, we don't care about rotated squares
@@ -343,7 +316,7 @@ mod tests {
     #[case(&[".#", ".#"])]
     #[case(&["#.", "#."])]
     fn should_not_include_incomplete_squares(#[case] map_test: &[&str]) {
-        let result = find_forest_squares(map_test, MIN_SQUARE_SIZE);
+        let result = find_forest_squares(map_test);
         assert!(result.is_ok(), "Valid maps should not be rejected");
 
         // In this test, we don't care about rotated squares
@@ -409,7 +382,7 @@ mod tests {
     fn should_return_one_for_map_that_only_has_a_single_min_sized_square_spread_across_it(
         #[case] map_case: &[&str],
     ) {
-        let result = find_forest_squares(map_case, MIN_SQUARE_SIZE);
+        let result = find_forest_squares(map_case);
         assert!(result.is_ok(), "Valid maps should not be rejected");
 
         // In this test, we don't care about rotated squares
@@ -576,7 +549,7 @@ mod tests {
         #[case] expected_normal_squares: u32,
         #[case] expected_rotated_squares: u32,
     ) {
-        let result = find_forest_squares(map_case, MIN_SQUARE_SIZE);
+        let result = find_forest_squares(map_case);
         assert!(result.is_ok(), "Valid maps should not be rejected");
 
         // In this test, we don't care about rotated squares
