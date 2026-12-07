@@ -42,11 +42,7 @@ fn find_trees(map: &[&str]) -> Vec<Vec<Point2d>> {
 
 fn find_map_forest_squares(map: &[&str], tree_locations: &[Vec<Point2d>]) -> Result<(u32, u32)> {
     // Figure out how big our map is, and whether it's appropriately formed
-    let (rows, columns) = determine_map_dimensions(map)?;
-    let boundary = Rectangle::from(
-        &Point2d::new(0, 0),
-        &Point2d::new(columns as i32 - 1, rows as i32 - 1)
-    );
+    validate_map_dimensions(map)?;
     let mut non_rotated_squares: u32 = 0;
     let mut rotated_squares: u32 = 0;
 
@@ -68,8 +64,8 @@ fn find_map_forest_squares(map: &[&str], tree_locations: &[Vec<Point2d>]) -> Res
 
                     let potential_forest_square = Rectangle::square_from(corner_a, corner_b);
                     // We already know corner_a and corner_b have forests, so check the others
-                    let is_forest_square = has_forest_at_point(map, &boundary, &potential_forest_square.corner_c)
-                        && has_forest_at_point(map, &boundary, &potential_forest_square.corner_d);
+                    let is_forest_square = has_forest_at_point(map, &potential_forest_square.corner_c)
+                        && has_forest_at_point(map, &potential_forest_square.corner_d);
 
                     if is_forest_square {
                         // if corner_a.y and corner_b.y are the same, they actually form a legacy
@@ -91,12 +87,11 @@ fn find_map_forest_squares(map: &[&str], tree_locations: &[Vec<Point2d>]) -> Res
     Ok((non_rotated_squares, rotated_squares))
 }
 
-fn determine_map_dimensions(map: &[&str]) -> Result<(usize, usize)> {
+fn validate_map_dimensions(map: &[&str]) -> Result<()> {
     if map.len() < MIN_SQUARE_SIDE {
         bail!("Map must have _at least_ {MIN_SQUARE_SIDE} rows");
     }
 
-    let rows = map.len();
     let columns = map[0].len();
     if !map.iter().all(|row| row.len() == columns) {
         bail!("All rows must have the same number of columns");
@@ -105,20 +100,21 @@ fn determine_map_dimensions(map: &[&str]) -> Result<(usize, usize)> {
         bail!("Map must have _at least_ {MIN_SQUARE_SIDE} columns");
     }
 
-    Ok((rows, columns))
+    Ok(())
 }
 
 fn has_forest_at_point(
     map: &[&str],
-    boundary: &Rectangle,
     point: &Point2d,
 ) -> bool {
-    if point.x < boundary.corner_a.x || point.y < boundary.corner_a.y {
+    if point.x < 0 || point.y < 0 {
         // We're outside allowed boundaries
         return false;
     }
 
-    if point.x > boundary.corner_c.x || point.y > boundary.corner_c.y {
+    let rows = map.len() as i32;
+    let columns = map[0].len() as i32;
+    if point.x >= columns || point.y >= rows {
         // We're outside allowed boundaries
         return false;
     }
@@ -226,7 +222,7 @@ mod tests {
 
     #[test]
     fn map_should_be_rejected_if_not_all_rows_are_the_same_length() {
-        let result = determine_map_dimensions(&["..", "...", ".."]);
+        let result = validate_map_dimensions(&["..", "...", ".."]);
         assert!(
             result.is_err(),
             "Maps with inconsistent column lengths should be rejected"
@@ -239,7 +235,7 @@ mod tests {
 
     #[test]
     fn map_should_be_rejected_if_rows_is_less_than_min_square_size() {
-        let result = determine_map_dimensions(&["..."]);
+        let result = validate_map_dimensions(&["..."]);
         assert!(result.is_err());
         assert_eq!(
             result.unwrap_err().to_string(),
@@ -249,7 +245,7 @@ mod tests {
 
     #[test]
     fn map_should_be_rejected_if_columns_is_less_than_min_square_size() {
-        let result = determine_map_dimensions(&[".", ".", "."]);
+        let result = validate_map_dimensions(&[".", ".", "."]);
         assert!(result.is_err());
         assert_eq!(
             result.unwrap_err().to_string(),
@@ -259,29 +255,20 @@ mod tests {
 
     #[test]
     fn should_accept_a_map_that_fits_a_single_square_of_the_minimum_size() {
-        let result = determine_map_dimensions(&["..", ".."]);
+        let result = validate_map_dimensions(&["..", ".."]);
         assert!(result.is_ok(), "Valid maps should not be rejected");
-        let (rows, columns) = result.unwrap();
-        assert_eq!(rows, 2);
-        assert_eq!(columns, 2);
     }
 
     #[test]
     fn should_accept_valid_maps_that_are_wider_than_they_are_long() {
-        let result = determine_map_dimensions(&["....", "...."]);
+        let result = validate_map_dimensions(&["....", "...."]);
         assert!(result.is_ok(), "Valid maps should not be rejected");
-        let (rows, columns) = result.unwrap();
-        assert_eq!(rows, 2);
-        assert_eq!(columns, 4);
     }
 
     #[test]
     fn should_accept_valid_maps_that_are_longer_than_they_are_wide() {
-        let result = determine_map_dimensions(&["..", "..", ".."]);
+        let result = validate_map_dimensions(&["..", "..", ".."]);
         assert!(result.is_ok(), "Valid maps should not be rejected");
-        let (rows, columns) = result.unwrap();
-        assert_eq!(rows, 3);
-        assert_eq!(columns, 2);
     }
 
     #[test]
@@ -289,11 +276,8 @@ mod tests {
         // The minimum square size allows us to configure what we want the minimum considered
         // forest square to be. By default, this would be 2, but you never know what the AoC people
         // will do.
-        let result = determine_map_dimensions(&["..", ".."]);
+        let result = validate_map_dimensions(&["..", ".."]);
         assert!(result.is_ok(), "Valid maps should not be rejected");
-        let (rows, columns) = result.unwrap();
-        assert_eq!(rows, 2);
-        assert_eq!(columns, 2);
     }
 
     #[test]
