@@ -135,21 +135,10 @@ fn display_found_square(map: &[&str], square: &Rectangle) {
     // Convert to grid
     let mut grid: Vec<Vec<u8>> = map.iter().map(|row| row.as_bytes().to_vec()).collect();
 
-    // We _know_ the grid points exist - and this is debug only, so go for it
-    unsafe {
-        *(grid
-            .get_unchecked_mut(square.corner_a.y as usize)
-            .get_unchecked_mut(square.corner_a.x as usize)) = b'*';
-        *(grid
-            .get_unchecked_mut(square.corner_b.y as usize)
-            .get_unchecked_mut(square.corner_b.x as usize)) = b'*';
-        *(grid
-            .get_unchecked_mut(square.corner_c.y as usize)
-            .get_unchecked_mut(square.corner_c.x as usize)) = b'*';
-        *(grid
-            .get_unchecked_mut(square.corner_d.y as usize)
-            .get_unchecked_mut(square.corner_d.x as usize)) = b'*';
-    }
+    grid[square.corner_a.y as usize][square.corner_a.x as usize] = b'*';
+    grid[square.corner_b.y as usize][square.corner_b.x as usize] = b'*';
+    grid[square.corner_c.y as usize][square.corner_c.x as usize] = b'*';
+    grid[square.corner_d.y as usize][square.corner_d.x as usize] = b'*';
 
     // Now form back into a string and show!
     println!(
