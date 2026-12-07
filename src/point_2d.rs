@@ -42,12 +42,18 @@ impl ops::Add<&Direction2d> for Point2d {
 
 impl Direction2d {
     fn from(edge_start: &Point2d, edge_end: &Point2d) -> Direction2d {
-        Direction2d { dx: edge_end.x - edge_start.x, dy: edge_end.y - edge_start.y }
+        Direction2d {
+            dx: edge_end.x - edge_start.x,
+            dy: edge_end.y - edge_start.y,
+        }
     }
 
     fn rotate_90(&self) -> Self {
         // To rotate 90d about the origin, (dx, dy) -> (-dy, dx)
-        Direction2d { dx: -self.dy, dy: self.dx }
+        Direction2d {
+            dx: -self.dy,
+            dy: self.dx,
+        }
     }
 }
 

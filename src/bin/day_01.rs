@@ -19,7 +19,10 @@ fn main() {
     println!("The product of the top 3 inventory IDs: {}", inv_id_product);
 
     let inv_id_product = product_of_select_k_ids(&inventory_ids, 3, bottom_k);
-    println!("The product of the bottom 3 inventory IDs: {}", inv_id_product);
+    println!(
+        "The product of the bottom 3 inventory IDs: {}",
+        inv_id_product
+    );
 }
 
 fn product_of_select_k_ids(inventory_ids: &[u32], k: usize, k_select_fn: KSelectFn) -> u64 {
@@ -29,11 +32,7 @@ fn product_of_select_k_ids(inventory_ids: &[u32], k: usize, k_select_fn: KSelect
         .product()
 }
 
-fn find_select_k_ids(
-    inventory_ids: &[u32],
-    k: usize,
-    k_select_fn: KSelectFn
-) -> Vec<u32> {
+fn find_select_k_ids(inventory_ids: &[u32], k: usize, k_select_fn: KSelectFn) -> Vec<u32> {
     // If inventory_ids is empty, just bail out fast
     if inventory_ids.is_empty() {
         return vec![];
@@ -53,24 +52,19 @@ fn top_k(id_counts: &HashMap<u32, u32>, k: usize) -> Vec<u32> {
         id_counts,
         k,
         |count, id| Reverse((count, id)),
-        |Reverse((_, id))| id
+        |Reverse((_, id))| id,
     )
 }
 
 fn bottom_k(id_counts: &HashMap<u32, u32>, k: usize) -> Vec<u32> {
-    select_k(
-        id_counts,
-        k,
-        |count, id| (count, id),
-        |(_, id)| id
-    )
+    select_k(id_counts, k, |count, id| (count, id), |(_, id)| id)
 }
 
 fn select_k<K: Ord>(
     id_counts: &HashMap<u32, u32>,
     k: usize,
     entry_mapper: impl Fn(u32, u32) -> K,
-    id_extractor: impl Fn(K) -> u32
+    id_extractor: impl Fn(K) -> u32,
 ) -> Vec<u32> {
     // Use a heap with at most k + 1 entries. When the heap is more than k entries in size, the
     // entry at the top of the heap represents the one we no longer want
