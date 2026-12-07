@@ -50,9 +50,6 @@ impl Point2d {
     }
 
     pub fn coarse_edge_size_with(&self, point_to: &Point2d) -> usize {
-        println!("*** Horizontal Coarse distance to ({:?}-{:?}) {}", self, point_to, i32::abs(point_to.x - self.x) + 1);
-        println!("***   Vertical Coarse distance to ({:?}-{:?}) {}", self, point_to, i32::abs(point_to.y - self.y) + 1);
-
         // There is a subtle / useful phenomena when dealing with coarse grids that the maximum
         // size of a horizontal or vertical run of a line (edge) will be the same as the
         // angled run for a line crossing rows / columns.
