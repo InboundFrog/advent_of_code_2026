@@ -35,20 +35,6 @@ impl Point2d {
         Point2d { x, y }
     }
 
-    pub fn to_square(&self, initial_edge_direction: &Direction2d) -> Rectangle {
-        let corner_a = *self;
-        let corner_b = corner_a + initial_edge_direction;
-        let corner_c = corner_b + initial_edge_direction;
-        let corner_d = corner_c + initial_edge_direction;
-
-        Rectangle {
-            corner_a,
-            corner_b,
-            corner_c,
-            corner_d,
-        }
-    }
-
     pub fn coarse_edge_size_with(&self, point_to: &Point2d) -> usize {
         // There is a subtle / useful phenomena when dealing with coarse grids that the maximum
         // size of a horizontal or vertical run of a line (edge) will be the same as the
